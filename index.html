@@ -47,7 +47,7 @@ body[data-mode="dark"] .attendance-table th:first-child,body[data-mode="dark"] .
 </nav>
 <section id="home" class="view"><div class="stats"><div class="card stat"><span>عدد العمال</span><strong id="sWorkers">0</strong><small>عامل مسجل</small></div><div class="card stat"><span>أيام العمل المسجلة</span><strong id="sDays">0</strong><small>مجموع أيام الحضور</small></div><div class="card stat"><span>إجمالي المستحقات</span><strong id="sEarn">$0.00</strong><small>حسب الأجر المحفوظ لكل يوم</small></div><div class="card stat"><span>الرصيد المتبقي</span><strong id="sDue">$0.00</strong><small>بعد الدفعات والسلف</small></div></div><div class="grid"><div class="panel"><div class="row"><h2>آخر تسجيلات الدوام</h2><span class="muted" id="todayLabel"></span></div><div id="recent"></div></div><div class="panel"><h2>ملخص الحسابات</h2><div id="summary"></div><div class="notice">بياناتك تُحفظ محلياً في هذا المتصفح على هذا الجهاز. استخدم «تصدير نسخة احتياطية» بشكل دوري حتى لا تفقد بياناتك عند حذف بيانات المتصفح.</div></div></div></section>
 <section id="workers" class="view hidden"><div class="panel"><div class="row"><div><h2>قائمة العمال</h2><p class="muted">يمكنك إضافة حتى 10 عمال وتعديل الأجر اليومي.</p></div><button onclick="workerDialog()">＋ إضافة عامل</button></div><div id="workersList"></div></div></section>
-<section id="attendance" class="view hidden"><div class="panel"><div class="row"><div><h2>جدول الحضور الأسبوعي</h2><p class="muted">أسماء العمال بالأعلى وأيام الأسبوع على اليمين. اضغط الخانة لتبديل الحالة.</p></div><div class="field" style="max-width:210px"><label>اختر تاريخاً من الأسبوع</label><input type="date" id="attDate" onchange="renderAttendance()"></div></div><div class="row" style="justify-content:flex-start;gap:14px;margin:8px 0 14px"><span class="pill">✓ حاضر</span><span class="pill absent">✕ غائب</span><span class="muted">— غير مسجل</span><span class="muted">الحفظ تلقائي عند الضغط</span></div><div id="attendanceList"></div></div></section>
+<section id="attendance" class="view hidden"><div class="panel"><div class="row"><div><h2>جدول الحضور الأسبوعي</h2><p class="muted">أسماء العمال بالأعلى وأيام الأسبوع على اليمين. اضغط الخانة لتبديل الحالة.</p></div><div class="field" style="max-width:210px"><label>اختر تاريخاً من الأسبوع</label><input type="date" id="attDate" onchange="renderAttendance()"></div></div><div class="row" style="justify-content:flex-start;gap:14px;margin:8px 0 14px"><button class="secondary" onclick="archiveCurrentWeek()">حفظ الأسبوع وبدء أسبوع جديد ←</button><span class="pill">✓ حاضر</span><span class="pill absent">✕ غائب</span><span class="muted">— غير مسجل</span><span class="muted">الحفظ تلقائي عند الضغط</span></div><div id="attendanceList"></div></div></section>
 <section id="money" class="view hidden"><div class="grid"><div class="panel"><h2>تسجيل سلفة أو دفعة</h2><div class="field"><label>العامل</label><select id="moneyWorker"></select></div><div class="field"><label>نوع العملية</label><select id="moneyType"><option value="advance">سلفة (تُخصم من المستحقات)</option><option value="payment">دفعة للعامل (تُخصم من الرصيد)</option></select></div><div class="formrow"><div class="field"><label>المبلغ بالدولار</label><input id="moneyAmount" type="number" min="0.01" step=".01" placeholder="مثال: 25"></div><div class="field"><label>التاريخ</label><input id="moneyDate" type="date"></div></div><div class="field"><label>ملاحظة (اختياري)</label><input id="moneyNote" placeholder="تفاصيل العملية"></div><button onclick="addMoney()">حفظ العملية</button></div><div class="panel"><h2>سجل السلف والدفعات</h2><div id="moneyList"></div></div></div></section>
 <section id="reports" class="view hidden"><div class="panel"><div class="row"><div><h2>تقرير العامل</h2><p class="muted">تفاصيل أيام الحضور والمبالغ المسجلة.</p></div><div class="field" style="max-width:230px"><label>اختر العامل</label><select id="reportWorker" onchange="renderReport()"></select></div></div><div id="reportContent"></div></div></section>
 <section id="settings" class="view hidden"><div class="panel">
@@ -87,8 +87,8 @@ function iconSvg(name){
 }
 function initIcons(){document.querySelectorAll('.tab[data-tab]').forEach(b=>{let s=b.querySelector('.nav-icon');if(s)s.innerHTML=iconSvg(b.dataset.tab)})}
 
-function blank(){return {workers:[],attendance:[],money:[]}}
-function load(){try{return JSON.parse(localStorage.getItem(KEY))||blank()}catch{return blank()}}
+function blank(){return {workers:[],attendance:[],money:[],weeks:[]}}
+function load(){try{let d=JSON.parse(localStorage.getItem(KEY))||blank();d.workers||=[];d.attendance||=[];d.money||=[];d.weeks||=[];return d}catch{return blank()}}
 function persist(){localStorage.setItem(KEY,JSON.stringify(db));renderAll()}
 function today(){let d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')}
 function money(n){return '$'+Number(n||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})}
@@ -109,7 +109,23 @@ function renderAttendance(){
  const anchor=document.getElementById('attDate').value||today(),dates=weekDates(anchor),ws=activeWorkers(),days=['السبت','الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة'],list=document.getElementById('attendanceList');
  if(!ws.length){list.innerHTML='<div class="empty">أضف العمال أولاً من صفحة العمال.</div>';return}
  selectedSummaryWorkers=new Set([...selectedSummaryWorkers].filter(id=>ws.some(w=>w.id===id)));
- list.innerHTML='<div class="tablewrap"><table class="attendance-table"><thead><tr><th>اليوم</th>'+ws.map(w=>'<th>'+esc(w.name)+'</th>').join('')+'</tr></thead><tbody>'+dates.map((date,i)=>'<tr><td class="att-day">'+days[i]+'<small>'+date.slice(5)+'</small></td>'+ws.map(w=>{let a=db.attendance.find(x=>x.workerId===w.id&&x.date===date),status=a?.status||'empty';return '<td><button class="att-cell '+status+'" title="'+(status==='present'?'حاضر':status==='absent'?'غائب':'غير مسجل')+'" aria-label="'+esc(w.name)+' '+days[i]+'" onclick="toggleAttendance(\''+w.id+'\',\''+date+'\')">'+(status==='present'?'✓':status==='absent'?'✕':'—')+'</button></td>'}).join('')+'</tr>').join('')+'</tbody></table></div>'+renderGroupCalculator(ws,dates);
+ list.innerHTML='<div class="tablewrap"><table class="attendance-table"><thead><tr><th>اليوم</th>'+ws.map(w=>'<th>'+esc(w.name)+'</th>').join('')+'</tr></thead><tbody>'+dates.map((date,i)=>'<tr><td class="att-day">'+days[i]+'<small>'+date.slice(5)+'</small></td>'+ws.map(w=>{let a=db.attendance.find(x=>x.workerId===w.id&&x.date===date),status=a?.status||'empty';return '<td><button class="att-cell '+status+'" title="'+(status==='present'?'حاضر':status==='absent'?'غائب':'غير مسجل')+'" aria-label="'+esc(w.name)+' '+days[i]+'" onclick="toggleAttendance(\''+w.id+'\',\''+date+'\')">'+(status==='present'?'✓':status==='absent'?'✕':'—')+'</button></td>'}).join('')+'</tr>').join('')+'</tbody></table></div>'+renderGroupCalculator(ws,dates)+renderWeekArchives();
+}
+function dateOnly(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function archiveCurrentWeek(){
+ const anchor=document.getElementById('attDate').value||today(),dates=weekDates(anchor),start=dates[0],end=dates[6];
+ if((db.weeks||[]).some(x=>x.start===start))return alert('هذا الأسبوع محفوظ مسبقاً في الأرشيف.');
+ if(!confirm('سيتم حفظ حضور وأجور هذا الأسبوع وإغلاقه من التعديل، ثم فتح أسبوع جديد. هل تريد المتابعة؟'))return;
+ const workers=db.workers.map(w=>{const entries=db.attendance.filter(a=>a.workerId===w.id&&dates.includes(a.date));const present=entries.filter(a=>a.status==='present');return {workerId:w.id,name:w.name,wageAtArchive:w.wage,days:present.length,earned:present.reduce((s,a)=>s+Number(a.wage??w.wage??0),0)}});
+ db.weeks.push({id:crypto.randomUUID(),start,end,archivedAt:today(),workers,totalDays:workers.reduce((s,w)=>s+w.days,0),totalEarned:workers.reduce((s,w)=>s+w.earned,0)});
+ const next=new Date(dates[6]+'T12:00:00');next.setDate(next.getDate()+1);
+ document.getElementById('attDate').value=dateOnly(next);
+ persist();
+ alert('تم حفظ الأسبوع بنجاح وفتح أسبوع جديد. سجلات الأسبوع السابق محفوظة في الأرشيف.');
+}
+function renderWeekArchives(){
+ const weeks=[...(db.weeks||[])].sort((a,b)=>b.start.localeCompare(a.start));
+ return '<div class="panel" style="margin-top:16px"><div class="row"><div><h2>أرشيف أسابيع الدوام</h2><p class="muted">الأسابيع المحفوظة تبقى هنا للرجوع إليها.</p></div><span class="pill">'+weeks.length+' أسبوع</span></div>'+(weeks.length?weeks.map(w=>'<details style="border-top:1px solid var(--line);padding:12px 0"><summary style="cursor:pointer;font-weight:700">'+w.start+' إلى '+w.end+' <span class="pill" style="margin-right:8px">'+money(w.totalEarned)+'</span></summary><div class="muted" style="margin:10px 0">أيام الحضور: '+w.totalDays+' · تاريخ الحفظ: '+w.archivedAt+'</div><div class="tablewrap"><table><thead><tr><th>العامل</th><th>أيام الحضور</th><th>الأجر المحفوظ</th></tr></thead><tbody>'+w.workers.map(x=>'<tr><td>'+esc(x.name)+'</td><td>'+x.days+'</td><td>'+money(x.earned)+'</td></tr>').join('')+'</tbody></table></div></details>').join(''):'<div class="empty">لم تحفظ أي أسبوع بعد. عند انتهاء الأسبوع اضغط زر الحفظ أعلاه.</div>')+'</div>';
 }
 function renderGroupCalculator(ws,dates){
  const chosen=ws.filter(w=>selectedSummaryWorkers.has(w.id));
@@ -119,6 +135,7 @@ function renderGroupCalculator(ws,dates){
 }
 function selectSummaryWorker(id,checked){if(checked)selectedSummaryWorkers.add(id);else selectedSummaryWorkers.delete(id);renderAttendance()}
 function toggleAttendance(workerId,date){
+ if((db.weeks||[]).some(x=>x.start<=date&&x.end>=date))return alert('هذا الأسبوع محفوظ في الأرشيف ولا يمكن تعديل حضوره.');
  const w=db.workers.find(x=>x.id===workerId);if(!w)return;
  const index=db.attendance.findIndex(x=>x.workerId===workerId&&x.date===date),old=index>=0?db.attendance[index]:null;
  if(!old)db.attendance.push({id:crypto.randomUUID(),workerId,date,status:'present',wage:w.wage});
