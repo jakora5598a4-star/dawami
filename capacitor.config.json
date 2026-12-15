@@ -1,0 +1,9 @@
+{
+  "appId": "com.jakora.dawami",
+  "appName": "دوامي",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "server": {
+    "androidScheme": "https"
+  }
+}
