@@ -6,19 +6,86 @@
 <style>
 :root{--bg:#f3f6f4;--panel:#fff;--ink:#18332d;--muted:#70817b;--green:#176b52;--green2:#e5f2ec;--gold:#c99b43;--line:#e3ebe6;--red:#b94a48;--blue:#3c6d91;--shadow:0 8px 28px #18332d0b}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Tahoma,Arial,sans-serif}button,input,select{font:inherit}button{cursor:pointer;border:0;border-radius:12px;padding:11px 15px;background:var(--green);color:white;font-weight:700}button.secondary{background:var(--green2);color:var(--green)}button.danger{background:#fbe9e8;color:var(--red)}button.small{padding:7px 10px;font-size:12px}.wrap{max-width:1150px;margin:auto;padding:20px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:20px}.brand{display:flex;align-items:center;gap:12px}.logo{width:48px;height:48px;border-radius:15px;background:var(--green);color:#fff;display:grid;place-items:center;font-size:24px}.brand h1{margin:0;font-size:24px}.brand p{margin:5px 0 0;color:var(--muted);font-size:13px}.actions{display:flex;gap:8px;flex-wrap:wrap}.tabs{display:flex;gap:8px;overflow:auto;padding:5px 0 15px}.tab{white-space:nowrap;background:#e7eee9;color:#426158}.tab.active{background:var(--green);color:#fff}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}.card,.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:17px;box-shadow:var(--shadow)}.stat span{color:var(--muted);font-size:13px}.stat strong{display:block;font-size:25px;margin-top:9px}.stat small{color:var(--muted)}.grid{display:grid;grid-template-columns:1.1fr .9fr;gap:14px}.panel h2{font-size:17px;margin:0 0 15px}.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.muted{color:var(--muted);font-size:13px}.field{display:flex;flex-direction:column;gap:6px;margin-bottom:12px;flex:1;min-width:130px}.field label{font-size:13px;color:var(--muted)}input,select{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:11px;background:#fff;color:var(--ink);outline-color:var(--green)}.formrow{display:flex;gap:10px;flex-wrap:wrap}.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:520px}th,td{text-align:right;padding:12px 9px;border-bottom:1px solid var(--line);font-size:13px}th{color:var(--muted);font-weight:600}.pill{display:inline-block;padding:5px 9px;border-radius:30px;background:var(--green2);color:var(--green);font-size:12px}.pill.absent{background:#fbe9e8;color:var(--red)}.empty{text-align:center;padding:28px;color:var(--muted)}.attendance-table{min-width:680px}.attendance-table th:first-child,.attendance-table td:first-child{position:sticky;right:0;background:var(--panel);z-index:1;min-width:112px}.attendance-table th:not(:first-child){text-align:center;min-width:105px}.attendance-table td{text-align:center}.att-cell{width:42px;height:38px;padding:0;border-radius:10px;font-size:17px;background:#edf1ee;color:#7b8982}.att-cell.present{background:#dff3e7;color:#167044}.att-cell.absent{background:#fbe4e2;color:#b33f3b}.att-day{font-weight:700}.att-day small{display:block;color:var(--muted);font-weight:400;margin-top:4px}.employee{display:flex;align-items:center;gap:10px}.avatar{width:36px;height:36px;border-radius:12px;background:#e8f0eb;color:var(--green);display:grid;place-items:center;font-weight:bold}.modal{position:fixed;inset:0;background:#10251f77;display:none;align-items:center;justify-content:center;padding:15px;z-index:5}.modal.show{display:flex}.dialog{background:#fff;border-radius:18px;padding:20px;width:min(500px,100%);max-height:90vh;overflow:auto}.dialog h2{margin-top:0}.notice{background:#fff8e8;color:#765b25;padding:12px;border-radius:12px;font-size:12px;line-height:1.7;margin-top:14px}.foot{text-align:center;color:var(--muted);font-size:12px;padding:24px}.hidden{display:none!important}@media(max-width:760px){.wrap{padding:13px}.stats{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:1fr}.brand h1{font-size:21px}.stat strong{font-size:21px}}
+
+body{transition:background .2s ease,color .2s ease}
+.tab{display:flex;align-items:center;gap:8px;transition:background .18s ease,transform .18s ease}
+.tab:active,.theme-option:active,.mode-btn:active{transform:scale(.97)}
+.nav-icon{width:19px;height:19px;display:inline-flex;align-items:center;justify-content:center;flex:0 0 19px}
+.nav-icon svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.setting-heading{font-size:15px;margin:24px 0 12px}
+.mode-options,.theme-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.mode-btn,.theme-option{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:15px;padding:14px;display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:right;min-width:0}
+.mode-btn.selected,.theme-option.selected{border:2px solid var(--green);padding:13px;box-shadow:0 0 0 3px var(--green2)}
+.mode-symbol{font-size:25px;color:var(--green);height:30px}
+.mode-btn small,.theme-option small{font-size:11px;color:var(--muted);font-weight:400}
+.swatches{display:flex;gap:6px;margin-bottom:5px}.swatches i{width:25px;height:25px;border-radius:8px;display:block;border:1px solid #00000012}
+body[data-theme="blue"]{--green:#2563a6;--green2:#e5f0fb;--gold:#55a6c8;--line:#dce6f0}
+body[data-theme="teal"]{--green:#087e82;--green2:#e0f4f1;--gold:#42b7a5;--line:#d9ebe8}
+body[data-theme="purple"]{--green:#7052a3;--green2:#f0eafa;--gold:#b18bd4;--line:#e7dfef}
+body[data-theme="orange"]{--green:#b9632c;--green2:#fff0df;--gold:#e3a34d;--line:#f0e3d5}
+body[data-theme="slate"]{--green:#475569;--green2:#e9eef4;--gold:#94a3b8;--line:#dfe5ec}
+body[data-mode="dark"]{color-scheme:dark;--bg:#111a18;--panel:#1b2824;--ink:#e7f0eb;--muted:#a0b0a8;--line:#304039;--shadow:0 8px 28px #0005;--green2:#263e35}
+body[data-mode="dark"] input,body[data-mode="dark"] select{background:#17221f;color:var(--ink);border-color:var(--line)}
+body[data-mode="dark"] .tab{background:#26352f;color:#c7d6cf}body[data-mode="dark"] .tab.active{background:var(--green);color:#fff}
+body[data-mode="dark"] .att-cell{background:#34423c;color:#d1ddd6}body[data-mode="dark"] .att-cell.present{background:#214b37;color:#9be0b5}body[data-mode="dark"] .att-cell.absent{background:#552e2c;color:#ffaaa4}
+body[data-mode="dark"] .pill.absent{background:#552e2c;color:#ffaaa4}body[data-mode="dark"] .pill{background:#263e35;color:#a9e0c4}
+body[data-mode="dark"] .avatar{background:#263e35;color:#b7e5ce}body[data-mode="dark"] .dialog{background:var(--panel);color:var(--ink)}
+body[data-mode="dark"] .notice{background:#3c3422;color:#f2d99c}
+body[data-mode="dark"] .attendance-table th:first-child,body[data-mode="dark"] .attendance-table td:first-child{background:var(--panel)}
+@media(max-width:760px){.mode-options,.theme-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.tab{flex-direction:column;gap:4px;font-size:11px;padding:9px 12px}.nav-icon,.nav-icon svg{width:21px;height:21px}}
 </style></head>
 <body><main class="wrap">
 <header class="top"><div class="brand"><div class="logo">✓</div><div><h1>دوامي</h1><p>إدارة حضور العمال والأجور اليومية</p></div></div><div class="actions"><button class="secondary" onclick="backup()">تصدير نسخة احتياطية</button><button class="secondary" onclick="document.getElementById('restore').click()">استيراد نسخة</button><input id="restore" type="file" accept="application/json" class="hidden" onchange="restoreBackup(event)"></div></header>
-<nav class="tabs"><button class="tab active" data-tab="home" onclick="showTab('home',this)">الرئيسية</button><button class="tab" data-tab="workers" onclick="showTab('workers',this)">العمال</button><button class="tab" data-tab="attendance" onclick="showTab('attendance',this)">تسجيل الدوام</button><button class="tab" data-tab="money" onclick="showTab('money',this)">السلف والدفعات</button><button class="tab" data-tab="reports" onclick="showTab('reports',this)">التقارير</button></nav>
+<nav class="tabs">
+<button class="tab active" data-tab="home" onclick="showTab('home',this)"><span class="nav-icon"></span>الرئيسية</button>
+<button class="tab" data-tab="workers" onclick="showTab('workers',this)"><span class="nav-icon"></span>العمال</button>
+<button class="tab" data-tab="attendance" onclick="showTab('attendance',this)"><span class="nav-icon"></span>الدوام</button>
+<button class="tab" data-tab="money" onclick="showTab('money',this)"><span class="nav-icon"></span>السلف والدفعات</button>
+<button class="tab" data-tab="reports" onclick="showTab('reports',this)"><span class="nav-icon"></span>التقارير</button>
+<button class="tab" data-tab="settings" onclick="showTab('settings',this)"><span class="nav-icon"></span>المظهر</button>
+</nav>
 <section id="home" class="view"><div class="stats"><div class="card stat"><span>عدد العمال</span><strong id="sWorkers">0</strong><small>عامل مسجل</small></div><div class="card stat"><span>أيام العمل المسجلة</span><strong id="sDays">0</strong><small>مجموع أيام الحضور</small></div><div class="card stat"><span>إجمالي المستحقات</span><strong id="sEarn">$0.00</strong><small>حسب الأجر المحفوظ لكل يوم</small></div><div class="card stat"><span>الرصيد المتبقي</span><strong id="sDue">$0.00</strong><small>بعد الدفعات والسلف</small></div></div><div class="grid"><div class="panel"><div class="row"><h2>آخر تسجيلات الدوام</h2><span class="muted" id="todayLabel"></span></div><div id="recent"></div></div><div class="panel"><h2>ملخص الحسابات</h2><div id="summary"></div><div class="notice">بياناتك تُحفظ محلياً في هذا المتصفح على هذا الجهاز. استخدم «تصدير نسخة احتياطية» بشكل دوري حتى لا تفقد بياناتك عند حذف بيانات المتصفح.</div></div></div></section>
 <section id="workers" class="view hidden"><div class="panel"><div class="row"><div><h2>قائمة العمال</h2><p class="muted">يمكنك إضافة حتى 10 عمال وتعديل الأجر اليومي.</p></div><button onclick="workerDialog()">＋ إضافة عامل</button></div><div id="workersList"></div></div></section>
 <section id="attendance" class="view hidden"><div class="panel"><div class="row"><div><h2>جدول الحضور الأسبوعي</h2><p class="muted">أسماء العمال بالأعلى وأيام الأسبوع على اليمين. اضغط الخانة لتبديل الحالة.</p></div><div class="field" style="max-width:210px"><label>اختر تاريخاً من الأسبوع</label><input type="date" id="attDate" onchange="renderAttendance()"></div></div><div class="row" style="justify-content:flex-start;gap:14px;margin:8px 0 14px"><span class="pill">✓ حاضر</span><span class="pill absent">✕ غائب</span><span class="muted">— غير مسجل</span><span class="muted">الحفظ تلقائي عند الضغط</span></div><div id="attendanceList"></div></div></section>
 <section id="money" class="view hidden"><div class="grid"><div class="panel"><h2>تسجيل سلفة أو دفعة</h2><div class="field"><label>العامل</label><select id="moneyWorker"></select></div><div class="field"><label>نوع العملية</label><select id="moneyType"><option value="advance">سلفة (تُخصم من المستحقات)</option><option value="payment">دفعة للعامل (تُخصم من الرصيد)</option></select></div><div class="formrow"><div class="field"><label>المبلغ بالدولار</label><input id="moneyAmount" type="number" min="0.01" step=".01" placeholder="مثال: 25"></div><div class="field"><label>التاريخ</label><input id="moneyDate" type="date"></div></div><div class="field"><label>ملاحظة (اختياري)</label><input id="moneyNote" placeholder="تفاصيل العملية"></div><button onclick="addMoney()">حفظ العملية</button></div><div class="panel"><h2>سجل السلف والدفعات</h2><div id="moneyList"></div></div></div></section>
 <section id="reports" class="view hidden"><div class="panel"><div class="row"><div><h2>تقرير العامل</h2><p class="muted">تفاصيل أيام الحضور والمبالغ المسجلة.</p></div><div class="field" style="max-width:230px"><label>اختر العامل</label><select id="reportWorker" onchange="renderReport()"></select></div></div><div id="reportContent"></div></div></section>
-<div class="foot">دوامي · يعمل دون اتصال بالإنترنت بعد فتحه · العملة USD</div></main>
+<section id="settings" class="view hidden"><div class="panel">
+<h2>تخصيص شكل التطبيق</h2><p class="muted">اختر الألوان والإضاءة التي تريح عينيك. يتم حفظ اختيارك على هذا الجهاز.</p>
+<h3 class="setting-heading">الإضاءة</h3>
+<div class="mode-options">
+<button class="mode-btn" data-mode="light" onclick="setMode('light')"><span class="mode-symbol">☀</span><b>فاتح</b><small>خلفية مضيئة</small></button>
+<button class="mode-btn" data-mode="dark" onclick="setMode('dark')"><span class="mode-symbol">☾</span><b>داكن</b><small>مريح ليلاً</small></button>
+<button class="mode-btn" data-mode="auto" onclick="setMode('auto')"><span class="mode-symbol">◐</span><b>تلقائي</b><small>حسب الجهاز</small></button>
+</div>
+<h3 class="setting-heading">ألوان التطبيق</h3><div class="theme-grid">
+<button class="theme-option" data-theme="emerald" onclick="setTheme('emerald')"><span class="swatches"><i style="background:#176b52"></i><i style="background:#c99b43"></i><i style="background:#e5f2ec"></i></span><b>زمردي</b><small>هادئ وأنيق</small></button>
+<button class="theme-option" data-theme="blue" onclick="setTheme('blue')"><span class="swatches"><i style="background:#2563a6"></i><i style="background:#55a6c8"></i><i style="background:#e5f0fb"></i></span><b>أزرق</b><small>واضح وعملي</small></button>
+<button class="theme-option" data-theme="teal" onclick="setTheme('teal')"><span class="swatches"><i style="background:#087e82"></i><i style="background:#42b7a5"></i><i style="background:#e0f4f1"></i></span><b>تركوازي</b><small>منعش ومريح</small></button>
+<button class="theme-option" data-theme="purple" onclick="setTheme('purple')"><span class="swatches"><i style="background:#7052a3"></i><i style="background:#b18bd4"></i><i style="background:#f0eafa"></i></span><b>بنفسجي</b><small>ناعم وعصري</small></button>
+<button class="theme-option" data-theme="orange" onclick="setTheme('orange')"><span class="swatches"><i style="background:#b9632c"></i><i style="background:#e3a34d"></i><i style="background:#fff0df"></i></span><b>برتقالي دافئ</b><small>دافئ ومميز</small></button>
+<button class="theme-option" data-theme="slate" onclick="setTheme('slate')"><span class="swatches"><i style="background:#475569"></i><i style="background:#94a3b8"></i><i style="background:#e9eef4"></i></span><b>رمادي</b><small>بسيط وهادئ</small></button>
+</div><div class="notice">تغيير المظهر لا يؤثر على العمال أو سجلات الحضور أو الحسابات.</div></div></section><div class="foot">دوامي · يعمل دون اتصال بالإنترنت بعد فتحه · العملة USD</div></main>
 <div class="modal" id="workerModal"><div class="dialog"><div class="row"><h2 id="workerTitle">إضافة عامل</h2><button class="secondary small" onclick="closeModal()">إغلاق</button></div><input type="hidden" id="workerId"><div class="field"><label>اسم العامل</label><input id="workerName" placeholder="اسم العامل"></div><div class="field"><label>الأجر اليومي بالدولار</label><input id="workerWage" type="number" min="0" step=".01" placeholder="مثال: 15"></div><div class="row"><button onclick="saveWorker()">حفظ العامل</button><button class="secondary" onclick="closeModal()">إلغاء</button></div></div></div>
 <script>
 const KEY='dawami_local_v1';let db=load();
+const PREF_KEY='dawami_appearance_v1';
+function getPrefs(){try{return JSON.parse(localStorage.getItem(PREF_KEY))||{theme:'emerald',mode:'light'}}catch{return {theme:'emerald',mode:'light'}}}
+let appearance=getPrefs();
+function applyAppearance(){
+ document.body.dataset.theme=appearance.theme||'emerald';
+ document.body.dataset.mode=appearance.mode==='auto'?(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):(appearance.mode||'light');
+ document.querySelectorAll('.theme-option').forEach(b=>b.classList.toggle('selected',b.dataset.theme===appearance.theme));
+ document.querySelectorAll('.mode-btn').forEach(b=>b.classList.toggle('selected',b.dataset.mode===appearance.mode));
+}
+function saveAppearance(){localStorage.setItem(PREF_KEY,JSON.stringify(appearance));applyAppearance()}
+function setTheme(theme){appearance.theme=theme;saveAppearance()}
+function setMode(mode){appearance.mode=mode;saveAppearance()}
+function iconSvg(name){
+ const p={home:'<path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-6v-7H10v7H4a1 1 0 0 1-1-1z"/>',workers:'<circle cx="9" cy="8" r="3"/><path d="M3 20v-1a6 6 0 0 1 12 0v1M16 5a3 3 0 0 1 0 6M18 14a5 5 0 0 1 3 5v1"/>',attendance:'<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 9h18M8 14l2 2 5-5"/>',money:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M12 13v3M10 15h4"/>',reports:'<path d="M4 19V5M4 19h17M8 15l3-4 3 2 5-7"/>',settings:'<circle cx="12" cy="12" r="3"/><path d="M19 13.5a7 7 0 0 0 0-3l2-1.5-2-3.5-2.4 1a7 7 0 0 0-2.6-1.5L13.5 2h-4L9 5a7 7 0 0 0-2.6 1.5L4 5.5 2 9l2 1.5a7 7 0 0 0 0 3L2 15l2 3.5 2.4-1A7 7 0 0 0 9 19l.5 3h4l.5-3a7 7 0 0 0 2.6-1.5l2.4 1 2-3.5z"/>'};
+ return '<svg viewBox="0 0 24 24" aria-hidden="true">'+(p[name]||'')+'</svg>';
+}
+function initIcons(){document.querySelectorAll('.tab[data-tab]').forEach(b=>{let s=b.querySelector('.nav-icon');if(s)s.innerHTML=iconSvg(b.dataset.tab)})}
+
 function blank(){return {workers:[],attendance:[],money:[]}}
 function load(){try{return JSON.parse(localStorage.getItem(KEY))||blank()}catch{return blank()}}
 function persist(){localStorage.setItem(KEY,JSON.stringify(db));renderAll()}
@@ -61,5 +128,5 @@ function renderSelects(){let opts=activeWorkers().map(w=>'<option value="'+w.id+
 function renderAll(){renderSelects();renderWorkers();renderAttendance();renderMoney();renderReport();renderHome()}
 function backup(){let blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='dawami-backup-'+today()+'.json';a.click();URL.revokeObjectURL(a.href)}
 function restoreBackup(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result);if(!Array.isArray(d.workers)||!Array.isArray(d.attendance)||!Array.isArray(d.money))throw 0;if(confirm('سيتم استبدال البيانات الحالية بالنسخة المختارة. هل تتابع؟')){db=d;persist();alert('تم استيراد النسخة بنجاح')}}catch{alert('ملف النسخة الاحتياطية غير صالح')}e.target.value=''};r.readAsText(f)}
-document.getElementById('attDate').value=today();document.getElementById('moneyDate').value=today();renderAll();
+document.getElementById('attDate').value=today();document.getElementById('moneyDate').value=today();initIcons();applyAppearance();renderAll();
 </script></body></html>
