@@ -51,6 +51,29 @@ body[data-mode="dark"] .attendance-table th:first-child,body[data-mode="dark"] .
  .actions{gap:5px}
  .actions button{font-size:10px;padding:8px}
 }
+/* Mobile attendance cards: readable without horizontal scrolling */
+.attendance-mobile{display:none}
+@media(max-width:760px){
+ .wrap{grid-template-columns:58px minmax(0,1fr);column-gap:7px;padding:8px}
+ .tabs{padding:5px;gap:5px}
+ .tab{min-height:53px;padding:7px 2px;font-size:9px}
+ .nav-icon,.nav-icon svg{width:20px;height:20px}
+ .view{min-width:0}
+ .card,.panel{padding:12px;border-radius:15px}
+ .attendance-desktop{display:none}
+ .attendance-mobile{display:grid;gap:10px}
+ .att-day-card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:11px;box-shadow:var(--shadow);min-width:0}
+ .att-day-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-bottom:9px;margin-bottom:9px;border-bottom:1px solid var(--line)}
+ .att-day-heading b{font-size:14px;color:var(--green)}
+ .att-day-heading span{font-size:11px;color:var(--muted);direction:ltr}
+ .att-mobile-workers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+ .att-mobile-worker{display:flex;align-items:center;justify-content:space-between;gap:5px;min-width:0;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:5px 6px}
+ .att-mobile-worker>span{font-size:11px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+ .att-mobile-worker .att-cell{flex:0 0 34px;width:34px;height:34px;border-radius:9px;font-size:16px}
+ .group-calculator{padding:11px;margin-top:12px}
+ .group-picks{gap:6px}
+ .group-pick{padding:7px 9px;font-size:11px}
+}
 </style></head>
 <body><main class="wrap">
 <header class="top"><div class="brand"><div class="logo">✓</div><div><h1>دوامي</h1><p>إدارة حضور العمال والأجور اليومية</p></div></div><div class="actions"><button class="secondary" onclick="backup()">تصدير نسخة احتياطية</button><button class="secondary" onclick="document.getElementById('restore').click()">استيراد نسخة</button><input id="restore" type="file" accept="application/json" class="hidden" onchange="restoreBackup(event)"></div></header>
@@ -126,7 +149,9 @@ function renderAttendance(){
  const anchor=document.getElementById('attDate').value||today(),dates=weekDates(anchor),ws=activeWorkers(),days=['السبت','الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة'],list=document.getElementById('attendanceList');
  if(!ws.length){list.innerHTML='<div class="empty">أضف العمال أولاً من صفحة العمال.</div>';return}
  selectedSummaryWorkers=new Set([...selectedSummaryWorkers].filter(id=>ws.some(w=>w.id===id)));
- list.innerHTML='<div class="tablewrap"><table class="attendance-table"><thead><tr><th>اليوم</th>'+ws.map(w=>'<th>'+esc(w.name)+'</th>').join('')+'</tr></thead><tbody>'+dates.map((date,i)=>'<tr><td class="att-day">'+days[i]+'<small>'+date.slice(5)+'</small></td>'+ws.map(w=>{let a=db.attendance.find(x=>x.workerId===w.id&&x.date===date),status=a?.status||'empty';return '<td><button class="att-cell '+status+'" title="'+(status==='present'?'حاضر':status==='absent'?'غائب':'غير مسجل')+'" aria-label="'+esc(w.name)+' '+days[i]+'" onclick="toggleAttendance(\''+w.id+'\',\''+date+'\')">'+(status==='present'?'✓':status==='absent'?'✕':'—')+'</button></td>'}).join('')+'</tr>').join('')+'</tbody></table></div>'+renderGroupCalculator(ws,dates)+renderWeekArchives();
+ const desktop='<div class="tablewrap attendance-desktop"><table class="attendance-table"><thead><tr><th>اليوم</th>'+ws.map(w=>'<th>'+esc(w.name)+'</th>').join('')+'</tr></thead><tbody>'+dates.map((date,i)=>'<tr><td class="att-day">'+days[i]+'<small>'+date.slice(5)+'</small></td>'+ws.map(w=>{let a=db.attendance.find(x=>x.workerId===w.id&&x.date===date),status=a?.status||'empty';return '<td><button class="att-cell '+status+'" title="'+(status==='present'?'حاضر':status==='absent'?'غائب':'غير مسجل')+'" aria-label="'+esc(w.name)+' '+days[i]+'" onclick="toggleAttendance(\\''+w.id+'\\',\\''+date+'\\')">'+(status==='present'?'✓':status==='absent'?'✕':'—')+'</button></td>'}).join('')+'</tr>').join('')+'</tbody></table></div>';
+ const mobile='<div class="attendance-mobile">'+dates.map((date,i)=>'<article class="att-day-card"><div class="att-day-heading"><b>'+days[i]+'</b><span>'+date+'</span></div><div class="att-mobile-workers">'+ws.map(w=>{let a=db.attendance.find(x=>x.workerId===w.id&&x.date===date),status=a?.status||'empty';return '<div class="att-mobile-worker"><span title="'+esc(w.name)+'">'+esc(w.name)+'</span><button class="att-cell '+status+'" aria-label="'+esc(w.name)+' '+days[i]+'" onclick="toggleAttendance(\\''+w.id+'\\',\\''+date+'\\')">'+(status==='present'?'✓':status==='absent'?'✕':'—')+'</button></div>'}).join('')+'</div></article>').join('')+'</div>';
+ list.innerHTML=desktop+mobile+renderGroupCalculator(ws,dates)+renderWeekArchives();
 }
 function dateOnly(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 function archiveCurrentWeek(){
