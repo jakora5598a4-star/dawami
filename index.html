@@ -34,6 +34,23 @@ body[data-mode="dark"] .avatar{background:#263e35;color:#b7e5ce}body[data-mode="
 body[data-mode="dark"] .notice{background:#3c3422;color:#f2d99c}
 body[data-mode="dark"] .attendance-table th:first-child,body[data-mode="dark"] .attendance-table td:first-child{background:var(--panel)}
 @media(max-width:760px){.mode-options,.theme-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.tab{flex-direction:column;gap:4px;font-size:11px;padding:9px 12px}.nav-icon,.nav-icon svg{width:21px;height:21px}}
+
+/* Right-side vertical navigation */
+.wrap{display:grid;grid-template-columns:190px minmax(0,1fr);column-gap:16px;align-items:start}
+.top,.foot{grid-column:1/-1}
+.tabs{grid-column:1;grid-row:2;display:flex;flex-direction:column;align-items:stretch;gap:7px;overflow:visible;padding:10px;background:var(--panel);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);align-self:start;position:sticky;top:14px}
+.tab{width:100%;justify-content:flex-start;text-align:right;white-space:normal;flex-direction:row;padding:12px}
+.view{grid-column:2;grid-row:2;min-width:0}
+@media(max-width:760px){
+ .wrap{grid-template-columns:78px minmax(0,1fr);column-gap:9px;padding:10px}
+ .tabs{padding:7px;gap:6px;top:8px;border-radius:14px}
+ .tab{flex-direction:column;justify-content:center;gap:4px;padding:9px 3px;min-height:57px;font-size:10px;line-height:1.25;text-align:center}
+ .nav-icon,.nav-icon svg{width:21px;height:21px}
+ .view{grid-column:2}
+ .top{gap:8px}
+ .actions{gap:5px}
+ .actions button{font-size:10px;padding:8px}
+}
 </style></head>
 <body><main class="wrap">
 <header class="top"><div class="brand"><div class="logo">✓</div><div><h1>دوامي</h1><p>إدارة حضور العمال والأجور اليومية</p></div></div><div class="actions"><button class="secondary" onclick="backup()">تصدير نسخة احتياطية</button><button class="secondary" onclick="document.getElementById('restore').click()">استيراد نسخة</button><input id="restore" type="file" accept="application/json" class="hidden" onchange="restoreBackup(event)"></div></header>
