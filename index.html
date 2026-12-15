@@ -123,9 +123,30 @@ function archiveCurrentWeek(){
  persist();
  alert('تم حفظ الأسبوع بنجاح وفتح أسبوع جديد. سجلات الأسبوع السابق محفوظة في الأرشيف.');
 }
+function refreshArchiveTotals(w){
+ const dates=db.attendance.filter(a=>a.date>=w.start&&a.date<=w.end);
+ w.workers=(db.workers.map(worker=>{
+  const old=(w.workers||[]).find(x=>x.workerId===worker.id);
+  const entries=dates.filter(a=>a.workerId===worker.id&&a.status==='present');
+  return {workerId:worker.id,name:worker.name,wageAtArchive:old?.wageAtArchive??worker.wage,days:entries.length,earned:entries.reduce((s,a)=>s+Number(a.wage??worker.wage??0),0)};
+ }).filter(x=>x.days>0||(w.workers||[]).some(old=>old.workerId===x.workerId)));
+ w.totalDays=w.workers.reduce((s,x)=>s+x.days,0);
+ w.totalEarned=w.workers.reduce((s,x)=>s+x.earned,0);
+}
+function editArchivedWeek(id){
+ const w=db.weeks.find(x=>x.id===id);if(!w)return;
+ if(w.editing){
+  refreshArchiveTotals(w);w.editing=false;persist();
+  alert('تم حفظ تعديلات الأسبوع القديم وتحديث الأجور في الأرشيف.');
+ }else{
+  if(!confirm('سيتم فتح هذا الأسبوع للتعديل. يمكنك تغيير الحضور والغياب من الجدول أعلاه. هل تريد المتابعة؟'))return;
+  w.editing=true;document.getElementById('attDate').value=w.start;persist();
+  alert('تم فتح الأسبوع للتعديل. عدّل الخانات من جدول الحضور، ثم اضغط «إنهاء التعديل وحفظ» داخل الأرشيف.');
+ }
+}
 function renderWeekArchives(){
  const weeks=[...(db.weeks||[])].sort((a,b)=>b.start.localeCompare(a.start));
- return '<div class="panel" style="margin-top:16px"><div class="row"><div><h2>أرشيف أسابيع الدوام</h2><p class="muted">الأسابيع المحفوظة تبقى هنا للرجوع إليها.</p></div><span class="pill">'+weeks.length+' أسبوع</span></div>'+(weeks.length?weeks.map(w=>'<details style="border-top:1px solid var(--line);padding:12px 0"><summary style="cursor:pointer;font-weight:700">'+w.start+' إلى '+w.end+' <span class="pill" style="margin-right:8px">'+money(w.totalEarned)+'</span></summary><div class="muted" style="margin:10px 0">أيام الحضور: '+w.totalDays+' · تاريخ الحفظ: '+w.archivedAt+'</div><div class="tablewrap"><table><thead><tr><th>العامل</th><th>أيام الحضور</th><th>الأجر المحفوظ</th></tr></thead><tbody>'+w.workers.map(x=>'<tr><td>'+esc(x.name)+'</td><td>'+x.days+'</td><td>'+money(x.earned)+'</td></tr>').join('')+'</tbody></table></div></details>').join(''):'<div class="empty">لم تحفظ أي أسبوع بعد. عند انتهاء الأسبوع اضغط زر الحفظ أعلاه.</div>')+'</div>';
+ return '<div class="panel" style="margin-top:16px"><div class="row"><div><h2>أرشيف أسابيع الدوام</h2><p class="muted">يمكنك فتح أي أسبوع قديم وتعديل حضوره ثم حفظ التغييرات.</p></div><span class="pill">'+weeks.length+' أسبوع</span></div>'+(weeks.length?weeks.map(w=>'<details style="border-top:1px solid var(--line);padding:12px 0" '+(w.editing?'open':'')+'><summary style="cursor:pointer;font-weight:700">'+w.start+' إلى '+w.end+' <span class="pill" style="margin-right:8px">'+money(w.totalEarned)+'</span></summary><div class="muted" style="margin:10px 0">أيام الحضور: '+w.totalDays+' · تاريخ الحفظ: '+w.archivedAt+'</div><div class="tablewrap"><table><thead><tr><th>العامل</th><th>أيام الحضور</th><th>الأجر المحفوظ</th></tr></thead><tbody>'+w.workers.map(x=>'<tr><td>'+esc(x.name)+'</td><td>'+x.days+'</td><td>'+money(x.earned)+'</td></tr>').join('')+'</tbody></table></div><div style="margin-top:12px"><button class="'+(w.editing?'':'secondary')+'" onclick="editArchivedWeek(\''+w.id+'\')">'+(w.editing?'إنهاء التعديل وحفظ':'✎ تعديل هذا الأسبوع')+'</button>'+(w.editing?'<p class="muted">وضع التعديل مفعّل لهذا الأسبوع. غيّر الحالات من الجدول أعلى الصفحة ثم احفظ.</p>':'')+'</div></details>').join(''):'<div class="empty">لم تحفظ أي أسبوع بعد. عند انتهاء الأسبوع اضغط زر الحفظ أعلاه.</div>')+'</div>';
 }
 function renderGroupCalculator(ws,dates){
  const chosen=ws.filter(w=>selectedSummaryWorkers.has(w.id));
@@ -135,7 +156,8 @@ function renderGroupCalculator(ws,dates){
 }
 function selectSummaryWorker(id,checked){if(checked)selectedSummaryWorkers.add(id);else selectedSummaryWorkers.delete(id);renderAttendance()}
 function toggleAttendance(workerId,date){
- if((db.weeks||[]).some(x=>x.start<=date&&x.end>=date))return alert('هذا الأسبوع محفوظ في الأرشيف ولا يمكن تعديل حضوره.');
+ const archived=(db.weeks||[]).find(x=>x.start<=date&&x.end>=date);
+ if(archived&&!archived.editing)return alert('هذا الأسبوع محفوظ. افتحه من الأرشيف واضغط «تعديل هذا الأسبوع» أولاً.');
  const w=db.workers.find(x=>x.id===workerId);if(!w)return;
  const index=db.attendance.findIndex(x=>x.workerId===workerId&&x.date===date),old=index>=0?db.attendance[index]:null;
  if(!old)db.attendance.push({id:crypto.randomUUID(),workerId,date,status:'present',wage:w.wage});
